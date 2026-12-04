@@ -120,5 +120,4 @@ const GHE = /[ґҐ]/
 
 export const hasGhe = (text: string): boolean => GHE.test(text)
 
-/** The text for a keyboard without «ґ»: «ґ» becomes «г», «Ґ» becomes «Г». */
-export const withoutGhe = (text: string): string => text.replaceAll("ґ", "г").replaceAll("Ґ", "Г")
+export const isGhe = (char: string): boolean => GHE.test(char)

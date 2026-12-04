@@ -17,7 +17,8 @@ import {
   type Result,
   type Score,
   type Session,
-  withoutGhe
+  isGhe,
+  skip
 } from "../core/index.ts"
 import { Keyboard } from "./Keyboard.tsx"
 import { useFullscreen } from "./fullscreen.ts"
@@ -84,8 +85,7 @@ const formatClock = (ms: number): string => {
 export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, heat, fullscreen = false }: Props) => {
   const layout = LAYOUTS[lesson.layout]
   const [noGhe, setNoGhe] = useNoGhe()
-  const text = noGhe ? withoutGhe(lesson.text) : lesson.text
-  const [session, setSession] = useState<Session>(() => createSession(text))
+  const [session, setSession] = useState<Session>(() => createSession(lesson.text))
   const [now, setNow] = useState(() => performance.now())
   const [wrongLayout, setWrongLayout] = useState(false)
   const [usedTouch, setUsedTouch] = useState(false)
@@ -135,7 +135,8 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
     }
     setWrongLayout(false)
     const t = performance.now()
-    const next = press(session, char, t)
+    const typed = press(session, char, t)
+    const next = noGhe ? skip(typed, isGhe, t) : typed
     const touchUsed = usedTouch || touch
     setSession(next)
     setUsedTouch(touchUsed)
@@ -156,20 +157,23 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
   }
 
   const restart = () => {
-    setSession(createSession(text))
+    setSession(createSession(lesson.text))
     setReport(undefined)
     setUsedTouch(false)
     setWrongLayout(false)
     boxRef.current?.focus()
   }
 
-  // The "no «ґ» key" switch changed the text: start the run again with the new text.
+  // The "no «ґ» key" switch is on: the cursor jumps over «ґ» already under it, e.g. at the start of the text.
   useEffect(() => {
-    if (session.text === text) return
-    setSession(createSession(text))
-    setReport(undefined)
-    setWrongLayout(false)
-  }, [text])
+    if (!noGhe || isFinished(session)) return
+    const t = performance.now()
+    const next = skip(session, isGhe, t)
+    if (next === session) return
+    setSession(next)
+    if (isFinished(next)) complete(next, t, usedTouch)
+    // Runs when the switch or the cursor moves; complete() only reads the current props.
+  }, [noGhe, session.position])
 
   const expected = expectedChar(session)
   const target = expected === undefined ? undefined : findKey(layout, expected)
@@ -235,7 +239,7 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
                   boxRef.current?.focus({ preventScroll: true })
                 }}
               />
-              На моїй клавіатурі немає літери Ґ: друкувати Г замість Ґ
+              Пропускати Ґ (на моїй клавіатурі її немає)
             </label>
           )}
         </>

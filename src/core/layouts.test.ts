@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { EN, findKey, hasGhe, isWrongLayout, LAYOUTS, shiftSide, UK, withoutGhe } from "./layouts.ts"
+import { EN, findKey, hasGhe, isWrongLayout, LAYOUTS, shiftSide, UK } from "./layouts.ts"
 import { lessons } from "./lessons.ts"
 
 describe("layouts", () => {
@@ -24,10 +24,9 @@ describe("layouts", () => {
     expect(findKey(EN, "й")).toBeUndefined()
   })
 
-  test("a keyboard without «ґ» gets «г» in its place", () => {
+  test("finds «ґ» in a text", () => {
     expect(hasGhe("Ґудзик і ґанок")).toBe(true)
     expect(hasGhe("гай")).toBe(false)
-    expect(withoutGhe("Ґелґотять гуси, ґанок")).toBe("Гелготять гуси, ганок")
   })
 
   test("Shift is on the other hand", () => {
