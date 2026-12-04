@@ -411,3 +411,21 @@
   background: #22c55e;
   box-shadow: 0 0 0.8cqi #22c55e;
 }
+
+/* A switch under the text, e.g. "no «ґ» key on my keyboard". */
+.edu-typing-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  color: var(--edu-muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.edu-typing-option input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--edu-accent);
+}

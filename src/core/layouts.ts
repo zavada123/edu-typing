@@ -114,3 +114,11 @@ export const isWrongLayout = (layout: LayoutId, expected: string, typed: string)
   if (layout === "uk") return CYRILLIC.test(expected) && LATIN.test(typed)
   return LATIN.test(expected) && CYRILLIC.test(typed)
 }
+
+/** «ґ» and «Ґ»: many Ukrainian keyboards have no key for them. */
+const GHE = /[ґҐ]/
+
+export const hasGhe = (text: string): boolean => GHE.test(text)
+
+/** The text for a keyboard without «ґ»: «ґ» becomes «г», «Ґ» becomes «Г». */
+export const withoutGhe = (text: string): string => text.replaceAll("ґ", "г").replaceAll("Ґ", "Г")

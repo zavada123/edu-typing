@@ -3,6 +3,7 @@ import {
   createSession,
   expectedChar,
   findKey,
+  hasGhe,
   isFinished,
   isWrongLayout,
   LAYOUTS,
@@ -15,11 +16,13 @@ import {
   type Lesson,
   type Result,
   type Score,
-  type Session
+  type Session,
+  withoutGhe
 } from "../core/index.ts"
 import { Keyboard } from "./Keyboard.tsx"
 import { useFullscreen } from "./fullscreen.ts"
 import { useKeepTypingFocus } from "./keepFocus.ts"
+import { useNoGhe } from "./noGhe.ts"
 import { CAPS_LOCK_WARNING, otherCase, useCapsLock } from "./capsLock.ts"
 import "./studio.css"
 import "./typing.css"
@@ -80,7 +83,9 @@ const formatClock = (ms: number): string => {
 /** Typing exercise: text, live speed, on-screen keyboard, result at the end. */
 export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, heat, fullscreen = false }: Props) => {
   const layout = LAYOUTS[lesson.layout]
-  const [session, setSession] = useState<Session>(() => createSession(lesson.text))
+  const [noGhe, setNoGhe] = useNoGhe()
+  const text = noGhe ? withoutGhe(lesson.text) : lesson.text
+  const [session, setSession] = useState<Session>(() => createSession(text))
   const [now, setNow] = useState(() => performance.now())
   const [wrongLayout, setWrongLayout] = useState(false)
   const [usedTouch, setUsedTouch] = useState(false)
@@ -151,12 +156,20 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
   }
 
   const restart = () => {
-    setSession(createSession(lesson.text))
+    setSession(createSession(text))
     setReport(undefined)
     setUsedTouch(false)
     setWrongLayout(false)
     boxRef.current?.focus()
   }
+
+  // The "no «ґ» key" switch changed the text: start the run again with the new text.
+  useEffect(() => {
+    if (session.text === text) return
+    setSession(createSession(text))
+    setReport(undefined)
+    setWrongLayout(false)
+  }, [text])
 
   const expected = expectedChar(session)
   const target = expected === undefined ? undefined : findKey(layout, expected)
@@ -212,6 +225,19 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
               }
             />
           </p>
+          {lesson.layout === "uk" && hasGhe(lesson.text) && (
+            <label className="edu-typing-option">
+              <input
+                type="checkbox"
+                checked={noGhe}
+                onChange={(e) => {
+                  setNoGhe(e.target.checked)
+                  boxRef.current?.focus({ preventScroll: true })
+                }}
+              />
+              На моїй клавіатурі немає літери Ґ: друкувати Г замість Ґ
+            </label>
+          )}
         </>
       )}
 
