@@ -20,6 +20,7 @@ import {
 import { Keyboard } from "./Keyboard.tsx"
 import { useFullscreen } from "./fullscreen.ts"
 import { useKeepTypingFocus } from "./keepFocus.ts"
+import { CAPS_LOCK_WARNING, otherCase, useCapsLock } from "./capsLock.ts"
 import "./studio.css"
 import "./typing.css"
 import "./rich-text.css"
@@ -87,6 +88,7 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
   const [pressed, setPressed] = useState<ReadonlySet<string>>(new Set())
   const boxRef = useRef<HTMLDivElement>(null)
   const full = useFullscreen(boxRef)
+  const capsLock = useCapsLock()
 
   // preventScroll: the trainer may sit low on a long page; focus must not jump there.
   useEffect(() => boxRef.current?.focus({ preventScroll: true }), [])
@@ -117,9 +119,11 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
     // complete() only reads the current props; running it once per time-up is enough.
   }, [timeUp])
 
-  const type = (char: string, touch: boolean) => {
+  const type = (char: string, touch: boolean, caps: boolean) => {
     if (isFinished(session)) return
     const expected = expectedChar(session)
+    // Caps Lock on: the right key gave the letter in the wrong case. The warning tells why; it is not a mistake.
+    if (caps && expected !== undefined && char !== expected && otherCase(char) === expected) return
     if (expected !== undefined && isWrongLayout(lesson.layout, expected, char)) {
       setWrongLayout(true)
       return
@@ -138,7 +142,7 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
     if (e.code && !pressed.has(e.code)) setPressed(new Set([...pressed, e.code]))
     if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return
     e.preventDefault()
-    type(e.key, false)
+    type(e.key, false, e.getModifierState("CapsLock"))
   }
 
   const onKeyUp = (e: KeyboardEvent) => {
@@ -194,10 +198,12 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
             <span>{session.text.slice(session.position + 1, to)}</span>
             {to < session.text.length && <span className="edu-typing-more"> …</span>}
           </p>
-          <p className="edu-typing-next" role="status">
+          <p className={capsLock ? "edu-typing-next edu-typing-caps" : "edu-typing-next"} role="status">
             <RichText
               text={
-                wrongLayout
+                capsLock
+                  ? CAPS_LOCK_WARNING
+                  : wrongLayout
                   ? "Перемкни мову клавіатури на " + (lesson.layout === "uk" ? "українську" : "англійську") + " ([k]Alt+Shift[/k] або [k]Win+Пробіл[/k])."
                   : target && expected !== undefined
                     ? `Натисни ${showChar(expected)}: ${FINGER_NAMES[target.key.finger]}` +
@@ -215,8 +221,9 @@ export const TypingTrainer = ({ lesson, onComplete, large = false, timeLimitMs, 
         shift={report || !target?.shift ? undefined : shiftSide(target.key.finger)}
         wrong={session.lastWrong}
         pressed={pressed}
+        capsLock={capsLock}
         heat={report ? undefined : heat}
-        onTap={(c) => type(target?.shift && c === target.key.base ? target.key.shift : c, true)}
+        onTap={(c) => type(target?.shift && c === target.key.base ? target.key.shift : c, true, false)}
       />
     </div>
   )

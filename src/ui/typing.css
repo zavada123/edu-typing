@@ -375,3 +375,39 @@
     color-mix(in srgb, #f87171 calc(var(--edu-kb-heat) * 100%), #dfe2e6) 100%
   );
 }
+
+/* Caps Lock is on: the hint line becomes a warning. */
+.edu-typing-caps {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #92400e;
+  box-shadow: inset 0 0 0 1px #f59e0b;
+}
+
+/* The Caps Lock key while Caps Lock is on, with its light lit. */
+.edu-kb-caps-on {
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+  box-shadow:
+    inset 0 -0.55cqi 0 var(--edu-kb-finger),
+    0 0.45cqi 0 #d97706,
+    0 0 0 0.35cqi #f59e0b,
+    0 0 2cqi #fbbf24;
+  color: #92400e;
+}
+
+.edu-kb-light {
+  position: absolute;
+  top: 0.8cqi;
+  right: 0.9cqi;
+  width: 0.9cqi;
+  height: 0.9cqi;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.edu-kb-caps-on .edu-kb-light {
+  background: #22c55e;
+  box-shadow: 0 0 0.8cqi #22c55e;
+}

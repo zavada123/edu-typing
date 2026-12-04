@@ -37,6 +37,7 @@ The student-facing interface is in Ukrainian. It was built for [EduProstir](http
 - **Strict mode, like Ratatype:** the cursor moves on only after the correct letter, and every wrong press counts as a mistake.
 - **Finger hints:** "Press «в»: left middle finger", plus which Shift to use for capital letters.
 - **Wrong-layout detection:** if the student types Latin letters in a Ukrainian lesson, the trainer asks them to switch the input language and does not count it as a mistake.
+- **Caps Lock warning:** when Caps Lock is on, the hint line turns into a warning, and the Caps Lock key on the on-screen keyboard glows with its light lit. A letter typed in the wrong case because of Caps Lock is not counted as a mistake. The games show the same warning.
 - **Results:** characters per minute, words per minute, accuracy, time, most frequent mistakes, 0–3 stars.
 - **Large mode** for younger students.
 - **Works on phones:** the on-screen keys can be tapped. Such a result is marked `input: "touch"`, so your app can choose not to grade it. In the studio a lesson tapped on a phone keeps its stars and opens the next lesson; only the key statistics and the certificate need a real keyboard.

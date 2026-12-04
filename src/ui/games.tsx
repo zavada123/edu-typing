@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react"
 import { useFullscreen } from "./fullscreen.ts"
 import "./studio.css"
+import "./rich-text.css"
 import {
   BALLOON_COLORS,
   type BalloonsState,
@@ -24,6 +25,8 @@ import {
 } from "../core/index.ts"
 import type { GameId } from "../core/index.ts"
 import { Keyboard } from "./Keyboard.tsx"
+import { RichText } from "./RichText.tsx"
+import { CAPS_LOCK_WARNING, useCapsLock } from "./capsLock.ts"
 
 export type { GameId }
 
@@ -82,6 +85,7 @@ const LIVES_ICON = "❤"
 export const GameShell = (p: ShellProps) => {
   const boxRef = useRef<HTMLDivElement>(null)
   const full = useFullscreen(boxRef)
+  const capsLock = useCapsLock()
   useEffect(() => {
     if (p.autoFocus && p.phase === "play") boxRef.current?.focus({ preventScroll: true })
   }, [p.autoFocus, p.phase])
@@ -145,8 +149,14 @@ export const GameShell = (p: ShellProps) => {
           </div>
         )}
       </div>
-      <p className="edu-typing-next" role="status">
-        {p.wrongLayout ? `Перемкни мову клавіатури на ${p.wrongLayout} (Alt+Shift або Win+Пробіл).` : " "}
+      <p className={capsLock ? "edu-typing-next edu-typing-caps" : "edu-typing-next"} role="status">
+        {capsLock ? (
+          <RichText text={CAPS_LOCK_WARNING} />
+        ) : p.wrongLayout ? (
+          `Перемкни мову клавіатури на ${p.wrongLayout} (Alt+Shift або Win+Пробіл).`
+        ) : (
+          " "
+        )}
       </p>
       {p.below}
     </div>
