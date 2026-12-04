@@ -15,6 +15,8 @@ interface Props {
   readonly heat?: ReadonlyMap<string, number> | undefined
   /** More keys to light, e.g. Ctrl and C for a shortcut. */
   readonly marks?: ReadonlySet<string> | undefined
+  /** Caps Lock is on: its key glows and its light is lit, as on a real keyboard. */
+  readonly capsLock?: boolean
 }
 
 /** A key that types nothing: Tab, Shift, Ctrl… Width in key units, a row is 15 units. */
@@ -40,6 +42,8 @@ const ROW_EDGES: readonly (readonly [readonly Modifier[], readonly Modifier[]])[
   ]
 ]
 
+const CAPS_LOCK = "CapsLock"
+
 /** Character keys wider than one unit. */
 const WIDTHS: Readonly<Record<string, number>> = { Backslash: 1.5, Space: 6.25 }
 
@@ -49,7 +53,7 @@ const BUMPS = new Set(["KeyF", "KeyJ"])
 const isLetter = (c: string): boolean => c.toUpperCase() !== c.toLowerCase()
 
 /** Real keyboard look: keycaps with Latin and Cyrillic, fingers as a coloured strip. */
-export const Keyboard = ({ layout, target, shift, wrong = false, pressed, onTap, heat, marks }: Props) => {
+export const Keyboard = ({ layout, target, shift, wrong = false, pressed, onTap, heat, marks, capsLock = false }: Props) => {
   const other = layout.id === "uk" ? EN : UK
   const otherByCode = new Map(other.rows.flat().map((k) => [k.code, k]))
 
@@ -63,6 +67,7 @@ export const Keyboard = ({ layout, target, shift, wrong = false, pressed, onTap,
       code === target || code === shift || marks?.has(code) === true ? "edu-kb-target" : "",
       wrong && code === target ? "edu-kb-wrong" : "",
       pressed?.has(code) ? "edu-kb-down" : "",
+      capsLock && code === CAPS_LOCK ? "edu-kb-caps-on" : "",
       extra
     ]
       .filter(Boolean)
@@ -108,7 +113,10 @@ export const Keyboard = ({ layout, target, shift, wrong = false, pressed, onTap,
 
   const modKey = (m: Modifier) => (
     <div key={m.code} className="edu-kb-slot" style={{ width: `calc(${m.width} * var(--edu-kb-u))` }}>
-      <span className={capClass(m.code, m.finger, "edu-kb-mod")}>{m.label}</span>
+      <span className={capClass(m.code, m.finger, "edu-kb-mod")}>
+        {m.label}
+        {m.code === CAPS_LOCK && <span className="edu-kb-light" />}
+      </span>
     </div>
   )
 

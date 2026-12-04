@@ -62,6 +62,19 @@ export const press = (s: Session, char: string, now: number): Session => {
     : { ...s, startedAt, position, lastWrong: false }
 }
 
+/**
+ * Move the cursor over the characters the student cannot type, e.g. «ґ» on a keyboard without it. They count as
+ * typed: no press and no mistake. A run that ends here gets `now` as its end.
+ */
+export const skip = (s: Session, canSkip: (char: string) => boolean, now: number): Session => {
+  let position = s.position
+  while (position < s.text.length && canSkip(s.text[position] ?? "")) position += 1
+  if (position === s.position) return s
+  return position === s.text.length
+    ? { ...s, position, lastWrong: false, startedAt: s.startedAt ?? now, finishedAt: now }
+    : { ...s, position, lastWrong: false }
+}
+
 const round1 = (n: number): number => Math.round(n * 10) / 10
 
 /** Speed and accuracy so far; `now` is used while the run is not finished. */

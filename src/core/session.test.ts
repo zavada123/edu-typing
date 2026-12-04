@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { createSession, expectedChar, isFinished, press, result, stop } from "./session.ts"
+import { createSession, expectedChar, isFinished, press, result, skip, stop } from "./session.ts"
 
 const typeAll = (text: string, chars: string, stepMs = 100) =>
   [...chars].reduce((s, c, i) => press(s, c, i * stepMs), createSession(text))
@@ -71,5 +71,16 @@ describe("stop", () => {
   test("does nothing before the first press", () => {
     const s = createSession("абв")
     expect(stop(s, 1000)).toBe(s)
+  })
+
+  test("skip moves the cursor over «ґ» without a press or a mistake", () => {
+    const isGhe = (c: string) => c === "ґ"
+    const s = skip(press(createSession("аґґо"), "а", 0), isGhe, 10)
+    expect(expectedChar(s)).toBe("о")
+    expect(s.mistakes).toBe(0)
+    expect(skip(s, isGhe, 20)).toBe(s)
+    const end = skip(press(createSession("аґ"), "а", 0), isGhe, 30)
+    expect(isFinished(end)).toBe(true)
+    expect(end.finishedAt).toBe(30)
   })
 })
